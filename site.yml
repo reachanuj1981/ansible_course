@@ -1,0 +1,36 @@
+---
+- hosts: all
+  become: true
+  pre_tasks:
+
+  - name: Install updates for Fedora 
+    ansible.builtin.dnf:
+      update_only: yes
+      update_cache: yes
+    when : ansible_distribution == "Fedora"
+
+  - name: Install updates for Ubuntu
+    ansible.builtin.apt:
+      upgrade: dist
+      update_cache: yes
+    when : ansible_distribution == "Ubuntu"
+
+- hosts: web_servers
+  become: true
+  tasks:
+  - name: Install apache2 package
+    ansible.builtin.apt:
+      name: 
+        - apache2
+        - libapache2-mod-php
+    when: ansible_distribution == "Ubuntu"
+
+
+- hosts: db_servers
+  become: true
+  tasks:
+  - name: Install mariadb package on db servers
+    ansible.builtin.dnf:
+      name: mariadb 
+      state: latest
+    when: ansible_distribution == "Fedora"
